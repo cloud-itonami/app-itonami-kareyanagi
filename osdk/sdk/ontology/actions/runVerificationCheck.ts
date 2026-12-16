@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runVerificationCheck {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    checkId: {
-      displayName: 'CheckId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    checkScript: {
-      displayName: 'CheckScript';
+    checkName: {
+      displayName: 'CheckName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -29,11 +29,23 @@ export namespace runVerificationCheck {
       nullable: false;
       type: 'timestamp';
     };
+    digestMatch: {
+      displayName: 'DigestMatch';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,23 +59,29 @@ export namespace runVerificationCheck {
       nullable: false;
       type: 'string';
     };
-    lastRunAt: {
-      displayName: 'LastRunAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     passed: {
       displayName: 'Passed';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    pinnedStrings: {
-      displayName: 'PinnedStrings';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
+    };
+    runTimestamp: {
+      displayName: 'RunTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,26 +98,32 @@ export namespace runVerificationCheck {
   };
 
   /**
-   * Execute a verification script (e.g. verify-docs-claims.cljk) against the current repository tree.
+   * Execute a verification assertion (e.g. verify-docs-claims) against the current tree.
    */
   export interface Params {
-    readonly checkId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly checkScript: ActionParam.PrimitiveType<'string'>;
+    readonly checkName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly digestMatch: ActionParam.PrimitiveType<'boolean'>;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastRunAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly passed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly passed: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly pinnedStrings: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly runTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace runVerificationCheck {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute a verification script (e.g. verify-docs-claims.cljk) against the current repository tree.
+     * Execute a verification assertion (e.g. verify-docs-claims) against the current tree.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runVerificationCheck.Params,
@@ -124,29 +148,32 @@ export namespace runVerificationCheck {
 }
 
 /**
- * Execute a verification script (e.g. verify-docs-claims.cljk) against the current repository tree.
+ * Execute a verification assertion (e.g. verify-docs-claims) against the current tree.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} checkId
- * @param {ActionParam.PrimitiveType<"string">} checkScript
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} checkName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"boolean">} digestMatch
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} lastRunAt
- * @param {ActionParam.PrimitiveType<"boolean">} [passed]
- * @param {ActionParam.PrimitiveType<"integer">} pinnedStrings
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} passed
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [runTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface runVerificationCheck extends ActionDefinition<runVerificationCheck.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runVerificationCheck';
-    description: 'Execute a verification script (e.g. verify-docs-claims.cljk) against the current repository tree.';
-    displayName: '検証チェックを実行する';
+    description: 'Execute a verification assertion (e.g. verify-docs-claims) against the current tree.';
+    displayName: 'Run Verification Check';
     modifiedEntities: {
       VerificationCheck: {
         created: true;

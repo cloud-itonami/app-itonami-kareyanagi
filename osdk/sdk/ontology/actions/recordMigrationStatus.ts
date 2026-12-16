@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordMigrationStatus {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    adrId: {
-      displayName: 'AdrId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     completedAt: {
@@ -35,14 +35,20 @@ export namespace recordMigrationStatus {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    fromStack: {
-      displayName: 'FromStack';
+    fromRuntime: {
+      displayName: 'FromRuntime';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,20 +59,32 @@ export namespace recordMigrationStatus {
       nullable: false;
       type: 'string';
     };
-    isComplete: {
-      displayName: 'IsComplete';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     migrationId: {
       displayName: 'MigrationId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    toStack: {
-      displayName: 'ToStack';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    toRuntime: {
+      displayName: 'ToRuntime';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +104,10 @@ export namespace recordMigrationStatus {
   };
 
   /**
-   * Update the completion status and timestamp of a technology migration.
+   * Update the status of an in-progress or completed migration record.
    */
   export interface Params {
-    readonly adrId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -97,17 +115,23 @@ export namespace recordMigrationStatus {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fromStack: ActionParam.PrimitiveType<'string'>;
+    readonly fromRuntime: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isComplete?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly migrationId: ActionParam.PrimitiveType<'string'>;
 
-    readonly toStack: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly toRuntime: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace recordMigrationStatus {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Update the completion status and timestamp of a technology migration.
+     * Update the status of an in-progress or completed migration record.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordMigrationStatus.Params,
@@ -132,30 +156,33 @@ export namespace recordMigrationStatus {
 }
 
 /**
- * Update the completion status and timestamp of a technology migration.
+ * Update the status of an in-progress or completed migration record.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} adrId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} fromStack
+ * @param {ActionParam.PrimitiveType<"string">} fromRuntime
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isComplete]
  * @param {ActionParam.PrimitiveType<"string">} migrationId
- * @param {ActionParam.PrimitiveType<"string">} toStack
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
+ * @param {ActionParam.PrimitiveType<"string">} toRuntime
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordMigrationStatus extends ActionDefinition<recordMigrationStatus.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordMigrationStatus';
-    description: 'Update the completion status and timestamp of a technology migration.';
-    displayName: '移行状態を記録する';
+    description: 'Update the status of an in-progress or completed migration record.';
+    displayName: 'Record Migration Status';
     modifiedEntities: {
       MigrationRecord: {
         created: true;

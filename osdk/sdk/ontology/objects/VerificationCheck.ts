@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { IdentityClaim } from './IdentityClaim.js';
+import type { DeployArtifact } from './DeployArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +17,38 @@ import type {
 
 export namespace VerificationCheck {
   export type PropertyKeys =
-    | 'checkId'
-    | 'checkScript'
+    | 'canonicalTargetId'
+    | 'checkName'
     | 'createdAt'
+    | 'digestMatch'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastRunAt'
+    | 'ontologyVerificationState'
     | 'passed'
-    | 'pinnedStrings'
+    | 'repositoryAnchorId'
+    | 'runTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly verifiedClaims: IdentityClaim.ObjectSet;
+    readonly validatedArtifacts: DeployArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CheckId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly checkId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CheckScript'
+     *   display name: 'CheckName'
      */
-    readonly checkScript: $PropType['string'] | undefined;
+    readonly checkName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,9 +58,21 @@ export namespace VerificationCheck {
     /**
      *   property status: active
      *
+     *   display name: 'DigestMatch'
+     */
+    readonly digestMatch: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -73,9 +88,9 @@ export namespace VerificationCheck {
     /**
      *   property status: active
      *
-     *   display name: 'LastRunAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastRunAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +100,15 @@ export namespace VerificationCheck {
     /**
      *   property status: active
      *
-     *   display name: 'PinnedStrings'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly pinnedStrings: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunTimestamp'
+     */
+    readonly runTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -121,17 +142,17 @@ export interface VerificationCheck extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'VerificationCheck';
-  primaryKeyApiName: 'checkId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: VerificationCheck.ObjectSet;
     props: VerificationCheck.Props;
     linksType: VerificationCheck.Links;
     strictProps: VerificationCheck.StrictProps;
-    requiredProps: 'checkId';
+    requiredProps: 'entityId';
     apiName: 'VerificationCheck';
-    description: 'A documentation or tree-structure verification performed by scripts like verify-docs-claims.cljk.';
-    displayName: '検証チェック';
+    description: 'An automated verification assertion run by scripts such as verify-docs-claims.cljk.';
+    displayName: 'Verification Check';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,30 +160,30 @@ export interface VerificationCheck extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      verifiedClaims: $ObjectMetadata.Link<IdentityClaim, true>;
+      validatedArtifacts: $ObjectMetadata.Link<DeployArtifact, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'checkId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CheckId'
+       *   display name: 'CanonicalTargetId'
        */
-      checkId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CheckScript'
+       *   display name: 'CheckName'
        */
-      checkScript: $PropertyDef<'string', 'nullable', 'single'>;
+      checkName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,9 +193,21 @@ export interface VerificationCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DigestMatch'
+       */
+      digestMatch: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,9 +223,9 @@ export interface VerificationCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastRunAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +235,15 @@ export interface VerificationCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PinnedStrings'
+       *   display name: 'RepositoryAnchorId'
        */
-      pinnedStrings: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunTimestamp'
+       */
+      runTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +259,7 @@ export interface VerificationCheck extends $ObjectTypeDefinition {
     };
     rid: 'ri.VerificationCheck';
     status: 'ACTIVE';
-    titleProperty: 'checkId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +269,7 @@ export const VerificationCheck = {
   type: 'object',
   apiName: 'VerificationCheck',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'checkId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.VerificationCheck',
