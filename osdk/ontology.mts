@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,123 +34,117 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kareyanagi under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objAppviewPage = defineObject({
-  apiName: "AppviewPage",
-  displayName: "公開ページ",
-  pluralDisplayName: "公開ページs",
-  description: "The single public-facing page rendered by the kareyanagi appview, described by wrangler vars and hiccup view code.",
-  primaryKeyPropertyApiName: "pageId",
-  titlePropertyApiName: "pageId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    pageId: str(),
-    routePath: str(),
-    renderedAt: ts(),
-    isPublic: bool(),
-    claimId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objIdentityClaim = defineObject({
-  apiName: "IdentityClaim",
-  displayName: "名乗り",
-  pluralDisplayName: "名乗りs",
-  description: "A declared identity (name, nanoid, category) that the repository asserts, tracked for conflict resolution.",
-  primaryKeyPropertyApiName: "claimId",
-  titlePropertyApiName: "claimId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    claimId: str(),
-    claimName: str(),
-    nanoid: str(),
-    sourceFile: str(),
-    isActive: bool(),
-    declaredAt: ts(),
-    checkId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
 export const objSourceModule = defineObject({
   apiName: "SourceModule",
-  displayName: "ソースモジュール",
-  pluralDisplayName: "ソースモジュールs",
-  description: "A ClojureScript source module (.cljc or .cljk) in the src tree, with its layer role and testability status.",
-  primaryKeyPropertyApiName: "moduleId",
-  titlePropertyApiName: "moduleId",
+  displayName: "Source Module",
+  pluralDisplayName: "Source Modules",
+  description: "A ClojureScript or Clojure source file within the kareyanagi repository that participates in the build pipeline.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    moduleId: str(),
+    entityId: str(),
     filePath: str(),
-    layerRole: str(),
+    language: str(),
     isTestable: bool(),
-    compiledAt: ts(),
-    pageId: str(),
-    migrationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastModified: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,46 +152,51 @@ export const objSourceModule = defineObject({
 
 export const objDeployArtifact = defineObject({
   apiName: "DeployArtifact",
-  displayName: "デプロイ成果物",
-  pluralDisplayName: "デプロイ成果物s",
-  description: "A deployable artifact (e.g. dist/worker.js) referenced by wrangler configuration.",
-  primaryKeyPropertyApiName: "artifactId",
-  titlePropertyApiName: "artifactId",
+  displayName: "Deploy Artifact",
+  pluralDisplayName: "Deploy Artifacts",
+  description: "A build output artifact produced by shadow-cljs or wrangler that is eligible for deployment.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    artifactId: str(),
+    entityId: str(),
     artifactPath: str(),
     buildTarget: str(),
-    isDeployed: bool(),
-    deployedAt: ts(),
-    moduleId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    buildTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objVerificationCheck = defineObject({
-  apiName: "VerificationCheck",
-  displayName: "検証チェック",
-  pluralDisplayName: "検証チェックs",
-  description: "A documentation or tree-structure verification performed by scripts like verify-docs-claims.cljk.",
-  primaryKeyPropertyApiName: "checkId",
-  titlePropertyApiName: "checkId",
+export const objIdentityClaim = defineObject({
+  apiName: "IdentityClaim",
+  displayName: "Identity Claim",
+  pluralDisplayName: "Identity Claims",
+  description: "A pinned identity assertion (nanoid, display name) that the repository or its deployed surface claims.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    checkId: str(),
-    checkScript: str(),
-    pinnedStrings: int(),
-    lastRunAt: ts(),
-    passed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    nanoid: str(),
+    displayName: str(),
+    sourceOrigin: str(),
+    isPinned: bool(),
+    pinnedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -202,122 +204,154 @@ export const objVerificationCheck = defineObject({
 
 export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
-  displayName: "移行記録",
-  pluralDisplayName: "移行記録s",
-  description: "A record of a technology migration (e.g. TypeScript/Svelte to ClojureScript per ADR-0001).",
-  primaryKeyPropertyApiName: "migrationId",
-  titlePropertyApiName: "migrationId",
+  displayName: "Migration Record",
+  pluralDisplayName: "Migration Records",
+  description: "A record of a runtime or framework migration event tracked in the ontology.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
+    entityId: str(),
     migrationId: str(),
-    adrId: str(),
-    fromStack: str(),
-    toStack: str(),
+    fromRuntime: str(),
+    toRuntime: str(),
+    status: str(),
     completedAt: ts(),
-    isComplete: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkPageRendersModule = defineLink({
-  apiName: "pageRendersModule",
-  one: {
-    object: objAppviewPage,
-    metadata: {
-      apiName: "renderedModules",
-      displayName: "renderedModules",
-      pluralDisplayName: "renderedModules",
-      visibility: "NORMAL",
-    },
+export const objVerificationCheck = defineObject({
+  apiName: "VerificationCheck",
+  displayName: "Verification Check",
+  pluralDisplayName: "Verification Checks",
+  description: "An automated verification assertion run by scripts such as verify-docs-claims.cljk.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    checkName: str(),
+    passed: bool(),
+    digestMatch: bool(),
+    runTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objSourceModule,
-    metadata: {
-      apiName: "renderedByPage",
-      displayName: "renderedByPage",
-      pluralDisplayName: "renderedByPage",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "pageId",
 });
 
-export const linkIdentityClaimedOnPage = defineLink({
-  apiName: "identityClaimedOnPage",
-  one: {
-    object: objIdentityClaim,
-    metadata: {
-      apiName: "claimedPages",
-      displayName: "claimedPages",
-      pluralDisplayName: "claimedPages",
-      visibility: "NORMAL",
-    },
+export const objAppviewPage = defineObject({
+  apiName: "AppviewPage",
+  displayName: "Appview Page",
+  pluralDisplayName: "Appview Pages",
+  description: "A rendered public-facing page served by the kareyanagi worker, identified by route and view module.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    routePath: str(),
+    viewModule: str(),
+    isActive: bool(),
+    lastDeployedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objAppviewPage,
-    metadata: {
-      apiName: "claimingPage",
-      displayName: "claimingPage",
-      pluralDisplayName: "claimingPage",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "claimId",
 });
 
-export const linkModuleCompilesToArtifact = defineLink({
-  apiName: "moduleCompilesToArtifact",
+export const linkSourceModuleProducesArtifact = defineLink({
+  apiName: "sourceModuleProducesArtifact",
   one: {
     object: objSourceModule,
     metadata: {
-      apiName: "compiledArtifacts",
-      displayName: "compiledArtifacts",
-      pluralDisplayName: "compiledArtifacts",
+      apiName: "producedArtifacts",
+      displayName: "producedArtifacts",
+      pluralDisplayName: "producedArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDeployArtifact,
     metadata: {
-      apiName: "compiledFromModule",
-      displayName: "compiledFromModule",
-      pluralDisplayName: "compiledFromModule",
+      apiName: "sourceModules",
+      displayName: "sourceModules",
+      pluralDisplayName: "sourceModules",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "moduleId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkCheckVerifiesClaim = defineLink({
-  apiName: "checkVerifiesClaim",
+export const linkDeployArtifactServesPage = defineLink({
+  apiName: "deployArtifactServesPage",
   one: {
-    object: objVerificationCheck,
+    object: objDeployArtifact,
     metadata: {
-      apiName: "verifiedClaims",
-      displayName: "verifiedClaims",
-      pluralDisplayName: "verifiedClaims",
+      apiName: "servedPages",
+      displayName: "servedPages",
+      pluralDisplayName: "servedPages",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objIdentityClaim,
+    object: objAppviewPage,
     metadata: {
-      apiName: "verifyingCheck",
-      displayName: "verifyingCheck",
-      pluralDisplayName: "verifyingCheck",
+      apiName: "servingArtifact",
+      displayName: "servingArtifact",
+      pluralDisplayName: "servingArtifact",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "checkId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigrationCoversModule = defineLink({
-  apiName: "migrationCoversModule",
+export const linkIdentityClaimGovernsArtifact = defineLink({
+  apiName: "identityClaimGovernsArtifact",
+  one: {
+    object: objIdentityClaim,
+    metadata: {
+      apiName: "governedArtifacts",
+      displayName: "governedArtifacts",
+      pluralDisplayName: "governedArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDeployArtifact,
+    metadata: {
+      apiName: "governingClaim",
+      displayName: "governingClaim",
+      pluralDisplayName: "governingClaim",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkMigrationRecordCoversModule = defineLink({
+  apiName: "migrationRecordCoversModule",
   one: {
     object: objMigrationRecord,
     metadata: {
@@ -330,64 +364,95 @@ export const linkMigrationCoversModule = defineLink({
   toMany: {
     object: objSourceModule,
     metadata: {
-      apiName: "coveredByMigration",
-      displayName: "coveredByMigration",
-      pluralDisplayName: "coveredByMigration",
+      apiName: "migrationRecord",
+      displayName: "migrationRecord",
+      pluralDisplayName: "migrationRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "migrationId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionPinIdentityClaim = defineCreateObjectAction({
-  objectType: objIdentityClaim,
-  apiName: "pin-identity-claim",
-  displayName: "名乗りを固定する",
-  description: "Pin an identity claim's name and nanoid strings so that silent rewrites cause verification failure.",
-  status: "active",
-  parameterConfiguration: {
-    claimId: reqStr(),
-    claimName: reqStr(),
-    nanoid: reqStr(),
-    sourceFile: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkVerificationCheckValidatesArtifact = defineLink({
+  apiName: "verificationCheckValidatesArtifact",
+  one: {
+    object: objVerificationCheck,
+    metadata: {
+      apiName: "validatedArtifacts",
+      displayName: "validatedArtifacts",
+      pluralDisplayName: "validatedArtifacts",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objDeployArtifact,
+    metadata: {
+      apiName: "validatingCheck",
+      displayName: "validatingCheck",
+      pluralDisplayName: "validatingCheck",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kareyanagiAppviewToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kareyanagiAppviewGovernedRecords",
+      displayName: "kareyanagiAppviewGovernedRecords",
+      pluralDisplayName: "kareyanagiAppviewGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSourceModule,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kareyanagiAppviewToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kareyanagiAppviewDomainItems",
+      displayName: "kareyanagiAppviewDomainItems",
+      pluralDisplayName: "kareyanagiAppviewDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSourceModule,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionCompileSourceModule = defineCreateObjectAction({
   objectType: objSourceModule,
   apiName: "compile-source-module",
-  displayName: "ソースモジュールをコンパイルする",
-  description: "Trigger shadow-cljs compilation of a source module to produce a deployable artifact.",
+  displayName: "Compile Source Module",
+  description: "Trigger compilation of a source module through shadow-cljs and produce a deploy artifact.",
   status: "active",
   parameterConfiguration: {
-    moduleId: reqStr(),
+    entityId: reqStr(),
     filePath: reqStr(),
-    layerRole: reqStr(),
+    language: reqStr(),
     isTestable: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRunVerificationCheck = defineCreateObjectAction({
-  objectType: objVerificationCheck,
-  apiName: "run-verification-check",
-  displayName: "検証チェックを実行する",
-  description: "Execute a verification script (e.g. verify-docs-claims.cljk) against the current repository tree.",
-  status: "active",
-  parameterConfiguration: {
-    checkId: reqStr(),
-    checkScript: reqStr(),
-    pinnedStrings: reqInt(),
-    lastRunAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -399,14 +464,33 @@ export const actionRunVerificationCheck = defineCreateObjectAction({
 export const actionDeployArtifact = defineCreateObjectAction({
   objectType: objDeployArtifact,
   apiName: "deploy-artifact",
-  displayName: "成果物をデプロイする",
-  description: "Deploy a compiled artifact to the Cloudflare Worker runtime.",
+  displayName: "Deploy Artifact",
+  description: "Deploy a validated artifact to the wrangler edge runtime.",
   status: "active",
   parameterConfiguration: {
-    artifactId: reqStr(),
+    entityId: reqStr(),
     artifactPath: reqStr(),
     buildTarget: reqStr(),
-    isDeployed: reqBool(),
+    buildTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPinIdentityClaim = defineCreateObjectAction({
+  objectType: objIdentityClaim,
+  apiName: "pin-identity-claim",
+  displayName: "Pin Identity Claim",
+  description: "Pin an identity claim so that verification checks can assert its stability.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    nanoid: reqStr(),
+    displayName: reqStr(),
+    sourceOrigin: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,14 +502,33 @@ export const actionDeployArtifact = defineCreateObjectAction({
 export const actionRecordMigrationStatus = defineCreateObjectAction({
   objectType: objMigrationRecord,
   apiName: "record-migration-status",
-  displayName: "移行状態を記録する",
-  description: "Update the completion status and timestamp of a technology migration.",
+  displayName: "Record Migration Status",
+  description: "Update the status of an in-progress or completed migration record.",
   status: "active",
   parameterConfiguration: {
+    entityId: reqStr(),
     migrationId: reqStr(),
-    adrId: reqStr(),
-    fromStack: reqStr(),
-    toStack: reqStr(),
+    fromRuntime: reqStr(),
+    toRuntime: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunVerificationCheck = defineCreateObjectAction({
+  objectType: objVerificationCheck,
+  apiName: "run-verification-check",
+  displayName: "Run Verification Check",
+  description: "Execute a verification assertion (e.g. verify-docs-claims) against the current tree.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    checkName: reqStr(),
+    passed: reqBool(),
+    digestMatch: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

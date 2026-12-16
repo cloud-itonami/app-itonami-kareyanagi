@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace compileSourceModule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    compiledAt: {
-      displayName: 'CompiledAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -28,6 +28,12 @@ export namespace compileSourceModule {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,26 +59,26 @@ export namespace compileSourceModule {
       nullable: false;
       type: 'boolean';
     };
-    layerRole: {
-      displayName: 'LayerRole';
+    language: {
+      displayName: 'Language';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    migrationId: {
-      displayName: 'MigrationId';
+    lastModified: {
+      displayName: 'LastModified';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    moduleId: {
-      displayName: 'ModuleId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    pageId: {
-      displayName: 'PageId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -92,14 +98,16 @@ export namespace compileSourceModule {
   };
 
   /**
-   * Trigger shadow-cljs compilation of a source module to produce a deployable artifact.
+   * Trigger compilation of a source module through shadow-cljs and produce a deploy artifact.
    */
   export interface Params {
-    readonly compiledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -109,13 +117,13 @@ export namespace compileSourceModule {
 
     readonly isTestable: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly layerRole: ActionParam.PrimitiveType<'string'>;
+    readonly language: ActionParam.PrimitiveType<'string'>;
 
-    readonly migrationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly moduleId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly pageId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace compileSourceModule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger shadow-cljs compilation of a source module to produce a deployable artifact.
+     * Trigger compilation of a source module through shadow-cljs and produce a deploy artifact.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compileSourceModule.Params,
@@ -140,31 +148,32 @@ export namespace compileSourceModule {
 }
 
 /**
- * Trigger shadow-cljs compilation of a source module to produce a deployable artifact.
+ * Trigger compilation of a source module through shadow-cljs and produce a deploy artifact.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [compiledAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} filePath
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isTestable
- * @param {ActionParam.PrimitiveType<"string">} layerRole
- * @param {ActionParam.PrimitiveType<"string">} [migrationId]
- * @param {ActionParam.PrimitiveType<"string">} moduleId
- * @param {ActionParam.PrimitiveType<"string">} [pageId]
+ * @param {ActionParam.PrimitiveType<"string">} language
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface compileSourceModule extends ActionDefinition<compileSourceModule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compileSourceModule';
-    description: 'Trigger shadow-cljs compilation of a source module to produce a deployable artifact.';
-    displayName: 'ソースモジュールをコンパイルする';
+    description: 'Trigger compilation of a source module through shadow-cljs and produce a deploy artifact.';
+    displayName: 'Compile Source Module';
     modifiedEntities: {
       SourceModule: {
         created: true;

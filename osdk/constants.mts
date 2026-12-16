@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.kareyanagiappview" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiKareyanagi" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Kareyanagi Appview Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the kareyanagi appview — a ClojureScript Cloudflare Worker that routes, renders, and serves a single public-facing page, with dual identity claims (mold-eradication IoT platform vs wholes" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for the kareyanagi appview covering source modules, deploy artifacts, identity claims, migration records, verification checks, and appview pages with their interrelationships." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "kareyanagiAppviewToRepositoryAnchor",
+    "fromObject": "SourceModule",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "kareyanagiAppviewToCanonicalParent",
+    "fromObject": "SourceModule",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 3 as const;
 export const SDK_PACKAGE_NAME = "@itonami/kareyanagi-appview-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,33 +39,33 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "AppviewPage": "pageId",
-  "IdentityClaim": "claimId",
-  "SourceModule": "moduleId",
-  "DeployArtifact": "artifactId",
-  "VerificationCheck": "checkId",
-  "MigrationRecord": "migrationId"
+  "SourceModule": "entityId",
+  "DeployArtifact": "entityId",
+  "IdentityClaim": "entityId",
+  "MigrationRecord": "entityId",
+  "VerificationCheck": "entityId",
+  "AppviewPage": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
-  "pin-identity-claim": {
-    "objectType": "IdentityClaim",
-    "primaryKey": "claimId"
-  },
   "compile-source-module": {
     "objectType": "SourceModule",
-    "primaryKey": "moduleId"
-  },
-  "run-verification-check": {
-    "objectType": "VerificationCheck",
-    "primaryKey": "checkId"
+    "primaryKey": "entityId"
   },
   "deploy-artifact": {
     "objectType": "DeployArtifact",
-    "primaryKey": "artifactId"
+    "primaryKey": "entityId"
+  },
+  "pin-identity-claim": {
+    "objectType": "IdentityClaim",
+    "primaryKey": "entityId"
   },
   "record-migration-status": {
     "objectType": "MigrationRecord",
-    "primaryKey": "migrationId"
+    "primaryKey": "entityId"
+  },
+  "run-verification-check": {
+    "objectType": "VerificationCheck",
+    "primaryKey": "entityId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

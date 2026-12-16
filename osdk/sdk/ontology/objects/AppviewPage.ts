@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SourceModule } from './SourceModule.js';
-import type { IdentityClaim } from './IdentityClaim.js';
+import type { DeployArtifact } from './DeployArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +17,32 @@ import type {
 
 export namespace AppviewPage {
   export type PropertyKeys =
-    | 'claimId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublic'
-    | 'pageId'
-    | 'renderedAt'
+    | 'isActive'
+    | 'lastDeployedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'routePath'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'viewModule';
 
   export interface Links {
-    readonly claimingPage: $SingleLinkAccessor<IdentityClaim>;
-    readonly renderedModules: SourceModule.ObjectSet;
+    readonly servingArtifact: $SingleLinkAccessor<DeployArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClaimId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly claimId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,6 +58,12 @@ export namespace AppviewPage {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -69,21 +76,27 @@ export namespace AppviewPage {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublic'
+     *   display name: 'IsActive'
      */
-    readonly isPublic: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PageId'
+     *   display name: 'LastDeployedAt'
      */
-    readonly pageId: $PropType['string'];
+    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RenderedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly renderedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,6 +115,12 @@ export namespace AppviewPage {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ViewModule'
+     */
+    readonly viewModule: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -123,17 +142,17 @@ export interface AppviewPage extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AppviewPage';
-  primaryKeyApiName: 'pageId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AppviewPage.ObjectSet;
     props: AppviewPage.Props;
     linksType: AppviewPage.Links;
     strictProps: AppviewPage.StrictProps;
-    requiredProps: 'pageId';
+    requiredProps: 'entityId';
     apiName: 'AppviewPage';
-    description: 'The single public-facing page rendered by the kareyanagi appview, described by wrangler vars and hiccup view code.';
-    displayName: '公開ページ';
+    description: 'A rendered public-facing page served by the kareyanagi worker, identified by route and view module.';
+    displayName: 'Appview Page';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,25 +160,24 @@ export interface AppviewPage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      claimingPage: $ObjectMetadata.Link<IdentityClaim, false>;
-      renderedModules: $ObjectMetadata.Link<SourceModule, true>;
+      servingArtifact: $ObjectMetadata.Link<DeployArtifact, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'pageId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ClaimId'
+       *   display name: 'CanonicalTargetId'
        */
-      claimId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,6 +193,12 @@ export interface AppviewPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -187,21 +211,27 @@ export interface AppviewPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublic'
+       *   display name: 'IsActive'
        */
-      isPublic: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PageId'
+       *   display name: 'LastDeployedAt'
        */
-      pageId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RenderedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      renderedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,10 +250,16 @@ export interface AppviewPage extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ViewModule'
+       */
+      viewModule: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AppviewPage';
     status: 'ACTIVE';
-    titleProperty: 'pageId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -233,7 +269,7 @@ export const AppviewPage = {
   type: 'object',
   apiName: 'AppviewPage',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'pageId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AppviewPage',

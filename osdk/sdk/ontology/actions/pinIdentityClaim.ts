@@ -11,22 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace pinIdentityClaim {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    checkId: {
-      displayName: 'CheckId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'string';
-    };
-    claimId: {
-      displayName: 'ClaimId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    claimName: {
-      displayName: 'ClaimName';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     createdAt: {
@@ -35,17 +23,23 @@ export namespace pinIdentityClaim {
       nullable: false;
       type: 'timestamp';
     };
-    declaredAt: {
-      displayName: 'DeclaredAt';
+    displayName: {
+      displayName: 'DisplayName';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -59,8 +53,8 @@ export namespace pinIdentityClaim {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isPinned: {
+      displayName: 'IsPinned';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -71,8 +65,26 @@ export namespace pinIdentityClaim {
       nullable: false;
       type: 'string';
     };
-    sourceFile: {
-      displayName: 'SourceFile';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pinnedAt: {
+      displayName: 'PinnedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceOrigin: {
+      displayName: 'SourceOrigin';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,30 +104,34 @@ export namespace pinIdentityClaim {
   };
 
   /**
-   * Pin an identity claim's name and nanoid strings so that silent rewrites cause verification failure.
+   * Pin an identity claim so that verification checks can assert its stability.
    */
   export interface Params {
-    readonly checkId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly claimId: ActionParam.PrimitiveType<'string'>;
-
-    readonly claimName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly declaredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly displayName: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPinned?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly nanoid: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceFile: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly pinnedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceOrigin: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace pinIdentityClaim {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Pin an identity claim's name and nanoid strings so that silent rewrites cause verification failure.
+     * Pin an identity claim so that verification checks can assert its stability.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: pinIdentityClaim.Params,
@@ -140,31 +156,33 @@ export namespace pinIdentityClaim {
 }
 
 /**
- * Pin an identity claim's name and nanoid strings so that silent rewrites cause verification failure.
+ * Pin an identity claim so that verification checks can assert its stability.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [checkId]
- * @param {ActionParam.PrimitiveType<"string">} claimId
- * @param {ActionParam.PrimitiveType<"string">} claimName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [declaredAt]
+ * @param {ActionParam.PrimitiveType<"string">} displayName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPinned]
  * @param {ActionParam.PrimitiveType<"string">} nanoid
- * @param {ActionParam.PrimitiveType<"string">} sourceFile
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [pinnedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceOrigin
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface pinIdentityClaim extends ActionDefinition<pinIdentityClaim.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'pinIdentityClaim';
-    description: "Pin an identity claim's name and nanoid strings so that silent rewrites cause verification failure.";
-    displayName: '名乗りを固定する';
+    description: 'Pin an identity claim so that verification checks can assert its stability.';
+    displayName: 'Pin Identity Claim';
     modifiedEntities: {
       IdentityClaim: {
         created: true;

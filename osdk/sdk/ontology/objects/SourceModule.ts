@@ -1,9 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AppviewPage } from './AppviewPage.js';
 import type { DeployArtifact } from './DeployArtifact.js';
 import type { MigrationRecord } from './MigrationRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,33 +20,35 @@ import type {
 
 export namespace SourceModule {
   export type PropertyKeys =
-    | 'compiledAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'filePath'
     | 'governanceStatus'
     | 'isTestable'
-    | 'layerRole'
-    | 'migrationId'
-    | 'moduleId'
-    | 'pageId'
+    | 'language'
+    | 'lastModified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly compiledArtifacts: DeployArtifact.ObjectSet;
-    readonly coveredByMigration: $SingleLinkAccessor<MigrationRecord>;
-    readonly renderedByPage: $SingleLinkAccessor<AppviewPage>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly migrationRecord: $SingleLinkAccessor<MigrationRecord>;
+    readonly producedArtifacts: DeployArtifact.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompiledAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly compiledAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,6 +61,12 @@ export namespace SourceModule {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -85,27 +94,27 @@ export namespace SourceModule {
     /**
      *   property status: active
      *
-     *   display name: 'LayerRole'
+     *   display name: 'Language'
      */
-    readonly layerRole: $PropType['string'] | undefined;
+    readonly language: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationId'
+     *   display name: 'LastModified'
      */
-    readonly migrationId: $PropType['string'] | undefined;
+    readonly lastModified: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModuleId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly moduleId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PageId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly pageId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,17 +148,17 @@ export interface SourceModule extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SourceModule';
-  primaryKeyApiName: 'moduleId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SourceModule.ObjectSet;
     props: SourceModule.Props;
     linksType: SourceModule.Links;
     strictProps: SourceModule.StrictProps;
-    requiredProps: 'moduleId';
+    requiredProps: 'entityId';
     apiName: 'SourceModule';
-    description: 'A ClojureScript source module (.cljc or .cljk) in the src tree, with its layer role and testability status.';
-    displayName: 'ソースモジュール';
+    description: 'A ClojureScript or Clojure source file within the kareyanagi repository that participates in the build pipeline.';
+    displayName: 'Source Module';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,26 +166,27 @@ export interface SourceModule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      compiledArtifacts: $ObjectMetadata.Link<DeployArtifact, true>;
-      coveredByMigration: $ObjectMetadata.Link<MigrationRecord, false>;
-      renderedByPage: $ObjectMetadata.Link<AppviewPage, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      migrationRecord: $ObjectMetadata.Link<MigrationRecord, false>;
+      producedArtifacts: $ObjectMetadata.Link<DeployArtifact, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'moduleId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CompiledAt'
+       *   display name: 'CanonicalTargetId'
        */
-      compiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,6 +199,12 @@ export interface SourceModule extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,27 +232,27 @@ export interface SourceModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LayerRole'
+       *   display name: 'Language'
        */
-      layerRole: $PropertyDef<'string', 'nullable', 'single'>;
+      language: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationId'
+       *   display name: 'LastModified'
        */
-      migrationId: $PropertyDef<'string', 'nullable', 'single'>;
+      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModuleId'
+       *   display name: 'OntologyVerificationState'
        */
-      moduleId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PageId'
+       *   display name: 'RepositoryAnchorId'
        */
-      pageId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -252,7 +268,7 @@ export interface SourceModule extends $ObjectTypeDefinition {
     };
     rid: 'ri.SourceModule';
     status: 'ACTIVE';
-    titleProperty: 'moduleId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -262,7 +278,7 @@ export const SourceModule = {
   type: 'object',
   apiName: 'SourceModule',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'moduleId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SourceModule',

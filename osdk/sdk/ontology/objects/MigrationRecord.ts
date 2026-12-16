@@ -17,16 +17,19 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
-    | 'adrId'
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'fromStack'
+    | 'fromRuntime'
     | 'governanceStatus'
-    | 'isComplete'
     | 'migrationId'
-    | 'toStack'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'status'
+    | 'toRuntime'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,9 +41,9 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'AdrId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly adrId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,15 +65,21 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FromStack'
+     *   display name: 'FromRuntime'
      */
-    readonly fromStack: $PropType['string'] | undefined;
+    readonly fromRuntime: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +89,33 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsComplete'
-     */
-    readonly isComplete: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'MigrationId'
      */
-    readonly migrationId: $PropType['string'];
+    readonly migrationId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ToStack'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly toStack: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ToRuntime'
+     */
+    readonly toRuntime: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,17 +149,17 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MigrationRecord';
-  primaryKeyApiName: 'migrationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MigrationRecord.ObjectSet;
     props: MigrationRecord.Props;
     linksType: MigrationRecord.Links;
     strictProps: MigrationRecord.StrictProps;
-    requiredProps: 'migrationId';
+    requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A record of a technology migration (e.g. TypeScript/Svelte to ClojureScript per ADR-0001).';
-    displayName: '移行記録';
+    description: 'A record of a runtime or framework migration event tracked in the ontology.';
+    displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +167,24 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       coveredModules: $ObjectMetadata.Link<SourceModule, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'migrationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AdrId'
+       *   display name: 'CanonicalTargetId'
        */
-      adrId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +206,21 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FromStack'
+       *   display name: 'FromRuntime'
        */
-      fromStack: $PropertyDef<'string', 'nullable', 'single'>;
+      fromRuntime: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +230,33 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsComplete'
-       */
-      isComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'MigrationId'
        */
-      migrationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      migrationId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ToStack'
+       *   display name: 'OntologyVerificationState'
        */
-      toStack: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ToRuntime'
+       */
+      toRuntime: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.MigrationRecord';
     status: 'ACTIVE';
-    titleProperty: 'migrationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const MigrationRecord = {
   type: 'object',
   apiName: 'MigrationRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'migrationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MigrationRecord',

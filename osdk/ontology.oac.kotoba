@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-kareyanagi")
   (:iri-base "https://itonami.cloud/ns/kareyanagi-appview#")
-
-  (class :kareyanagi-appview/AppviewPage
-    (:extends [:kotoba/Resource])
-    (:implements [:kareyanagi-appview/DomainGovernedArtifact])
-    (:primary-key :kareyanagi-appview/pageId)
-    (:required [:kareyanagi-appview/pageId :kareyanagi-appview/routePath :kareyanagi-appview/renderedAt :kareyanagi-appview/isPublic :kareyanagi-appview/claimId])
-    (:invariant "At most one IdentityClaim may be isActive=true for a given AppviewPage; conflicting claims must be resolved by owner decision, not by migrat")
-    (:meaning "Governs which identity claims are authoritative and prevents silent drift between declared names."))
-
-  (class :kareyanagi-appview/IdentityClaim
-    (:extends [:kotoba/Resource])
-    (:implements [:kareyanagi-appview/DomainGovernedArtifact])
-    (:primary-key :kareyanagi-appview/claimId)
-    (:required [:kareyanagi-appview/claimId :kareyanagi-appview/claimName :kareyanagi-appview/nanoid :kareyanagi-appview/sourceFile :kareyanagi-appview/isActive :kareyanagi-appview/declaredAt :kareyanagi-appview/checkId])
-    (:invariant "A SourceModule with layerRole='worker' must be the only module with isTestable=false; all other layers must have isTestable=true.")
-    (:meaning "Enforces the architectural layering of route (decision), view (rendering), and worker (I/O) as distinct testable concerns."))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :kareyanagi-appview/SourceModule
     (:extends [:kotoba/Resource])
-    (:implements [:kareyanagi-appview/DomainGovernedArtifact])
-    (:primary-key :kareyanagi-appview/moduleId)
-    (:required [:kareyanagi-appview/moduleId :kareyanagi-appview/filePath :kareyanagi-appview/layerRole :kareyanagi-appview/isTestable :kareyanagi-appview/compiledAt :kareyanagi-appview/pageId :kareyanagi-appview/migrationId])
-    (:invariant "Every DeployArtifact must have at least one SourceModule linked via moduleCompilesToArtifact; orphaned artifacts are invalid.")
-    (:meaning "Tracks the build lineage from source modules through compilation to deployed artifacts."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kareyanagi-appview/entityId)
+    (:required [:kareyanagi-appview/entityId :kareyanagi-appview/filePath :kareyanagi-appview/language :kareyanagi-appview/isTestable :kareyanagi-appview/lastModified])
+    (:invariant "Every artifact must carry a validationDigest and an executionMode before admission.")
+    (:meaning "interface"))
 
   (class :kareyanagi-appview/DeployArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:kareyanagi-appview/DomainGovernedArtifact])
-    (:primary-key :kareyanagi-appview/artifactId)
-    (:required [:kareyanagi-appview/artifactId :kareyanagi-appview/artifactPath :kareyanagi-appview/buildTarget :kareyanagi-appview/isDeployed :kareyanagi-appview/deployedAt :kareyanagi-appview/moduleId])
-    (:invariant "Every VerificationCheck with passed=false must have at least one linked IdentityClaim whose pinnedStrings count exceeds zero.")
-    (:meaning "Ensures that documentation claims and identity strings are pinned and machine-verifiable."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kareyanagi-appview/entityId)
+    (:required [:kareyanagi-appview/entityId :kareyanagi-appview/artifactPath :kareyanagi-appview/buildTarget :kareyanagi-appview/buildTimestamp])
+    (:invariant "An identity claim is immutable once pinned; silent mutation causes verification failure.")
+    (:meaning "entity"))
 
-  (class :kareyanagi-appview/VerificationCheck
+  (class :kareyanagi-appview/IdentityClaim
     (:extends [:kotoba/Resource])
-    (:implements [:kareyanagi-appview/DomainGovernedArtifact])
-    (:primary-key :kareyanagi-appview/checkId)
-    (:required [:kareyanagi-appview/checkId :kareyanagi-appview/checkScript :kareyanagi-appview/pinnedStrings :kareyanagi-appview/lastRunAt :kareyanagi-appview/passed])
-    (:invariant "A MigrationRecord with isComplete=true must have coveredModules count equal to the total count of SourceModules with layerRole in {route, vi")
-    (:meaning "Defines the scope and completeness boundary of a technology migration without allowing it to silently choose between competing identities."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kareyanagi-appview/entityId)
+    (:required [:kareyanagi-appview/entityId :kareyanagi-appview/nanoid :kareyanagi-appview/displayName :kareyanagi-appview/sourceOrigin :kareyanagi-appview/isPinned :kareyanagi-appview/pinnedAt])
+    (:invariant "A migration record must reference exactly one fromRuntime and one toRuntime.")
+    (:meaning "relationship"))
 
   (class :kareyanagi-appview/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:kareyanagi-appview/DomainGovernedArtifact])
-    (:primary-key :kareyanagi-appview/migrationId)
-    (:required [:kareyanagi-appview/migrationId :kareyanagi-appview/adrId :kareyanagi-appview/fromStack :kareyanagi-appview/toStack :kareyanagi-appview/completedAt :kareyanagi-appview/isComplete])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kareyanagi-appview/entityId)
+    (:required [:kareyanagi-appview/entityId :kareyanagi-appview/migrationId :kareyanagi-appview/fromRuntime :kareyanagi-appview/toRuntime :kareyanagi-appview/status :kareyanagi-appview/completedAt])
+    (:invariant "Egress is denied by default; only ADR-2608130100-approved artifacts may set egressPermitted to true.")
+    (:meaning "policy"))
+
+  (class :kareyanagi-appview/VerificationCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kareyanagi-appview/entityId)
+    (:required [:kareyanagi-appview/entityId :kareyanagi-appview/checkName :kareyanagi-appview/passed :kareyanagi-appview/digestMatch :kareyanagi-appview/runTimestamp])
+    (:invariant "No artifact may be deployed unless all associated verification checks report passed=true.")
+    (:meaning "guard"))
+
+  (class :kareyanagi-appview/AppviewPage
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kareyanagi-appview/entityId)
+    (:required [:kareyanagi-appview/entityId :kareyanagi-appview/routePath :kareyanagi-appview/viewModule :kareyanagi-appview/isActive :kareyanagi-appview/lastDeployedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record of a technology migration (e.g. TypeScript/Svelte to ClojureScript per ADR-0001)."))
+    (:meaning "A rendered public-facing page served by the kareyanagi worker, identified by route and view module."))
 
-  (relation :kareyanagi-appview/pageRendersModule
-    (:from :kareyanagi-appview/AppviewPage)
-    (:to :kareyanagi-appview/SourceModule)
-    (:foreign-key :kareyanagi-appview/pageId))
-
-  (relation :kareyanagi-appview/identityClaimedOnPage
-    (:from :kareyanagi-appview/IdentityClaim)
-    (:to :kareyanagi-appview/AppviewPage)
-    (:foreign-key :kareyanagi-appview/claimId))
-
-  (relation :kareyanagi-appview/moduleCompilesToArtifact
+  (relation :kareyanagi-appview/sourceModuleProducesArtifact
     (:from :kareyanagi-appview/SourceModule)
     (:to :kareyanagi-appview/DeployArtifact)
-    (:foreign-key :kareyanagi-appview/moduleId))
+    (:foreign-key :kareyanagi-appview/entityId))
 
-  (relation :kareyanagi-appview/checkVerifiesClaim
-    (:from :kareyanagi-appview/VerificationCheck)
-    (:to :kareyanagi-appview/IdentityClaim)
-    (:foreign-key :kareyanagi-appview/checkId))
+  (relation :kareyanagi-appview/deployArtifactServesPage
+    (:from :kareyanagi-appview/DeployArtifact)
+    (:to :kareyanagi-appview/AppviewPage)
+    (:foreign-key :kareyanagi-appview/entityId))
 
-  (relation :kareyanagi-appview/migrationCoversModule
+  (relation :kareyanagi-appview/identityClaimGovernsArtifact
+    (:from :kareyanagi-appview/IdentityClaim)
+    (:to :kareyanagi-appview/DeployArtifact)
+    (:foreign-key :kareyanagi-appview/entityId))
+
+  (relation :kareyanagi-appview/migrationRecordCoversModule
     (:from :kareyanagi-appview/MigrationRecord)
     (:to :kareyanagi-appview/SourceModule)
-    (:foreign-key :kareyanagi-appview/migrationId))
+    (:foreign-key :kareyanagi-appview/entityId))
 
-  (action :kareyanagi-appview/pin-identity-claim
-    (:target :kareyanagi-appview/IdentityClaim)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Pin an identity claim's name and nanoid strings so that silent rewrites cause verification failure."))
+  (relation :kareyanagi-appview/verificationCheckValidatesArtifact
+    (:from :kareyanagi-appview/VerificationCheck)
+    (:to :kareyanagi-appview/DeployArtifact)
+    (:foreign-key :kareyanagi-appview/entityId))
+
+  (cross-relation :kareyanagi-appview/kareyanagiAppviewToRepositoryAnchor
+    (:from :kareyanagi-appview/SourceModule)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kareyanagi-appview/repositoryAnchorId))
+
+  (cross-relation :kareyanagi-appview/kareyanagiAppviewToCanonicalParent
+    (:from :kareyanagi-appview/SourceModule)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kareyanagi-appview/canonicalTargetId))
 
   (action :kareyanagi-appview/compile-source-module
     (:target :kareyanagi-appview/SourceModule)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Trigger shadow-cljs compilation of a source module to produce a deployable artifact."))
-
-  (action :kareyanagi-appview/run-verification-check
-    (:target :kareyanagi-appview/VerificationCheck)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Execute a verification script (e.g. verify-docs-claims.cljk) against the current repository tree."))
+    (:meaning "Trigger compilation of a source module through shadow-cljs and produce a deploy artifact."))
 
   (action :kareyanagi-appview/deploy-artifact
     (:target :kareyanagi-appview/DeployArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Deploy a compiled artifact to the Cloudflare Worker runtime."))
+    (:meaning "Deploy a validated artifact to the wrangler edge runtime."))
+
+  (action :kareyanagi-appview/pin-identity-claim
+    (:target :kareyanagi-appview/IdentityClaim)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Pin an identity claim so that verification checks can assert its stability."))
 
   (action :kareyanagi-appview/record-migration-status
     (:target :kareyanagi-appview/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Update the completion status and timestamp of a technology migration."))
+    (:meaning "Update the status of an in-progress or completed migration record."))
+
+  (action :kareyanagi-appview/run-verification-check
+    (:target :kareyanagi-appview/VerificationCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute a verification assertion (e.g. verify-docs-claims) against the current tree."))
 
 )

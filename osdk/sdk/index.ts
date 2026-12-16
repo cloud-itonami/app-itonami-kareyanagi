@@ -13,8 +13,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AppviewPage,
   DeployArtifact,
+  RepositoryAnchor,
   IdentityClaim,
   MigrationRecord,
+  SekaiShushuDomain,
   SourceModule,
   VerificationCheck,
 } from './ontology/objects.js';

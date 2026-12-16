@@ -2,6 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SourceModule } from './SourceModule.js';
+import type { AppviewPage } from './AppviewPage.js';
+import type { IdentityClaim } from './IdentityClaim.js';
+import type { VerificationCheck } from './VerificationCheck.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +20,28 @@ import type {
 
 export namespace DeployArtifact {
   export type PropertyKeys =
-    | 'artifactId'
     | 'artifactPath'
     | 'buildTarget'
+    | 'buildTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deployedAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeployed'
-    | 'moduleId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly compiledFromModule: $SingleLinkAccessor<SourceModule>;
+    readonly governingClaim: $SingleLinkAccessor<IdentityClaim>;
+    readonly servedPages: AppviewPage.ObjectSet;
+    readonly sourceModules: $SingleLinkAccessor<SourceModule>;
+    readonly validatingCheck: $SingleLinkAccessor<VerificationCheck>;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'ArtifactId'
-     */
-    readonly artifactId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -56,21 +57,33 @@ export namespace DeployArtifact {
     /**
      *   property status: active
      *
+     *   display name: 'BuildTimestamp'
+     */
+    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DeployedAt'
-     */
-    readonly deployedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -86,15 +99,15 @@ export namespace DeployArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeployed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isDeployed: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModuleId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly moduleId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,17 +141,17 @@ export interface DeployArtifact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DeployArtifact';
-  primaryKeyApiName: 'artifactId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DeployArtifact.ObjectSet;
     props: DeployArtifact.Props;
     linksType: DeployArtifact.Links;
     strictProps: DeployArtifact.StrictProps;
-    requiredProps: 'artifactId';
+    requiredProps: 'entityId';
     apiName: 'DeployArtifact';
-    description: 'A deployable artifact (e.g. dist/worker.js) referenced by wrangler configuration.';
-    displayName: 'デプロイ成果物';
+    description: 'A build output artifact produced by shadow-cljs or wrangler that is eligible for deployment.';
+    displayName: 'Deploy Artifact';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +159,21 @@ export interface DeployArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      compiledFromModule: $ObjectMetadata.Link<SourceModule, false>;
+      governingClaim: $ObjectMetadata.Link<IdentityClaim, false>;
+      servedPages: $ObjectMetadata.Link<AppviewPage, true>;
+      sourceModules: $ObjectMetadata.Link<SourceModule, false>;
+      validatingCheck: $ObjectMetadata.Link<VerificationCheck, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'artifactId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'ArtifactId'
-       */
-      artifactId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,21 +189,33 @@ export interface DeployArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'BuildTimestamp'
+       */
+      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeployedAt'
-       */
-      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +231,15 @@ export interface DeployArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeployed'
+       *   display name: 'OntologyVerificationState'
        */
-      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModuleId'
+       *   display name: 'RepositoryAnchorId'
        */
-      moduleId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +255,7 @@ export interface DeployArtifact extends $ObjectTypeDefinition {
     };
     rid: 'ri.DeployArtifact';
     status: 'ACTIVE';
-    titleProperty: 'artifactId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +265,7 @@ export const DeployArtifact = {
   type: 'object',
   apiName: 'DeployArtifact',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'artifactId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DeployArtifact',
